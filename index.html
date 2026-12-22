@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Websites, databases and dashboards for small businesses and communities.">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Order Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Layout: airy white launch page for Order Desk. Thin two-tone headlines (gray line, black line), product UI that floats
+   and settles on scroll, blurred warm cards, a connection diagram, use-case tabs with live mock dashboards, a highlighted
+   comparison column, headline pills and a live activity strip. One warm accent (amber) used sparingly. Single light look. */
+:root {
+  color-scheme: light;
+  --white: #FFFFFF; --mist: #F4F4F2; --mist-2: #ECECE8; --ink: #0F0F0E; --ink-2: #3A3A37; --gray: #A3A39E; --muted: #74746F; --hair: #E6E6E1;
+  --amber: #F2B34B; --amber-soft: #FCF1DA; --ok: #2E7D4F; --ok-soft: #E4F2E9; --warn: #9A5A00; --warn-soft: #FCF0D8;
+  --r: 18px; --r-sm: 12px;
+  --shadow: 0 1px 2px rgba(15,15,14,.04), 0 24px 48px -24px rgba(15,15,14,.22);
+  --f-display: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 16px/1.6 var(--f-ui); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--white); }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.kicker { font: 500 11.5px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.kicker.boxed { display: inline-block; border: 1px solid var(--hair); border-radius: 6px; padding: 4px 9px; background: var(--white); }
+h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 300; letter-spacing: -.035em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(44px, 7vw, 92px); line-height: 1.0; }
+h2 { font-size: clamp(32px, 4.6vw, 58px); line-height: 1.05; }
+h3 { font-weight: 500; font-size: 17px; letter-spacing: -.01em; }
+.two .g { color: var(--gray); display: block; }
+.two .b { color: var(--ink); display: block; }
+.lede { color: var(--muted); font-size: 17px; max-width: 36em; }
+.btn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; border-radius: 999px; padding: 12px 20px; font: 500 14.5px var(--f-ui); border: 1px solid transparent; transition: transform .2s, background .2s, border-color .2s; }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-dark:hover { transform: translateY(-1px); background: #2A2A27; }
+.btn-dark .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+.btn-light { background: var(--white); border-color: var(--hair); }
+.btn-light:hover { border-color: var(--ink); }
+.reveal { transform: translateY(26px); transition: transform 1s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { transform: none; }
+.chip-s { display: inline-block; font: 500 11px var(--f-ui); padding: 2px 8px; border-radius: 999px; }
+.c-ok { background: var(--ok-soft); color: var(--ok); } .c-warn { background: var(--warn-soft); color: var(--warn); } .c-ink { background: var(--ink); color: #fff; } .c-mist { background: var(--mist); color: var(--muted); }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; transition: background .3s, box-shadow .3s; }
+.nav.stuck { background: rgba(255,255,255,.82); backdrop-filter: saturate(1.4) blur(16px); box-shadow: 0 1px 0 var(--hair); }
+.nav-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding-block: 18px; }
+.logo { font: 600 20px var(--f-display); letter-spacing: -.04em; text-decoration: none; display: flex; align-items: center; gap: 9px; }
+.logo svg { width: 22px; height: 22px; }
+.links { display: flex; gap: 26px; }
+.links a { text-decoration: none; font: 500 12px var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.links a:hover { color: var(--ink); }
+.nav .btn { justify-self: end; padding: 9px 16px; font-size: 13.5px; }
+@media (max-width: 860px) { .links { display: none; } .nav-in { grid-template-columns: 1fr auto; } }
+
+/* hero */
+.hero { position: relative; padding-top: 56px; text-align: center; }
+.hero h1 { margin-top: 18px; }
+.hero .lede { margin: 22px auto 0; }
+.hero .ctas { display: flex; justify-content: center; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+.stage { position: relative; margin: 64px auto 0; height: clamp(480px, 56vw, 700px); }
+.scene { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; background: radial-gradient(70% 60% at 50% 100%, #F1EEE6, var(--white) 70%); }
+.scene::before { content: ""; position: absolute; inset: -20%; background: radial-gradient(32% 40% at 30% 70%, rgba(242,179,75,.28), transparent 70%), radial-gradient(30% 36% at 72% 60%, rgba(200,190,170,.35), transparent 70%); filter: blur(30px); animation: drift 16s ease-in-out infinite alternate; }
+.scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 1px 1px, #DCDCD6 1px, transparent 1.3px) 0 0 / 24px 24px; -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent); mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent); opacity: .6; }
+@keyframes drift { from { transform: translate(-3%, -2%) rotate(0deg); } to { transform: translate(4%, 3%) rotate(6deg); } }
+/* the Google Form card, which slides back as the real site rises */
+.gform { position: absolute; left: 50%; top: 9%; width: min(420px, 78%); transform: translate(calc(-50% + var(--fx, -330px)), var(--fy, 0px)) rotate(var(--fr, -4deg)) scale(var(--fs, 1)); opacity: var(--fo, 1); background: #fff; border-radius: 14px; border: 1px solid var(--hair); border-top: 10px solid #9C8CC9; box-shadow: var(--shadow); padding: 18px 20px; text-align: left; will-change: transform; }
+.gform b { font: 400 22px var(--f-display); letter-spacing: -.02em; }
+.gform p { margin: 4px 0 12px; font-size: 12.5px; color: var(--muted); }
+.gfield { border-bottom: 1px solid #D5D5D0; padding: 9px 0 6px; font-size: 12.5px; color: var(--gray); margin-bottom: 10px; }
+.gform .note { font-size: 11px; color: var(--gray); }
+/* the blank Google Sheet behind the dashboard (mirrors the form), sliding back the same way */
+.gsheet { position: absolute; left: 50%; top: 5%; width: min(440px, 80%); transform: translate(calc(-50% + var(--sx, 340px)), var(--sy, 0px)) rotate(var(--sr, 4deg)) scale(var(--ss, 1)); opacity: var(--so, 1); background: #fff; border-radius: 14px; border: 1px solid var(--hair); border-top: 10px solid #8CC5A0; box-shadow: var(--shadow); padding: 14px 16px 16px; text-align: left; will-change: transform; }
+.gsheet .gs-top { display: flex; align-items: center; gap: 10px; }
+.gsheet .gs-top i { width: 18px; height: 22px; border-radius: 3px; background: #6FB287; position: relative; flex: none; }
+.gsheet .gs-top i::after { content: ""; position: absolute; inset: 7px 4px 5px; border: 1.5px solid #fff; border-radius: 1px; }
+.gsheet b { font: 400 20px var(--f-display); letter-spacing: -.02em; }
+.gsheet .gs-fx { margin: 10px 0 8px; border: 1px solid var(--hair); border-radius: 6px; padding: 3px 8px; font: italic 11px var(--f-ui); color: var(--gray); }
+.gsheet table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 10.5px var(--f-mono); color: var(--gray); }
+.gsheet th, .gsheet td { border: 1px solid #ECECE8; height: 21px; padding: 0 5px; font-weight: 400; }
+.gsheet th { background: var(--mist); text-align: center; }
+.gsheet tr > :first-child { width: 28px; }
+@media (max-width: 760px) { .gsheet { display: none; } }
+.panel { position: absolute; left: 50%; top: 14%; width: min(820px, 92%); transform: translate(calc(-50% + var(--px, 120px)), var(--py, 70px)) scale(var(--ps, .94)); border-radius: 18px; background: rgba(255,255,255,.9); backdrop-filter: blur(18px) saturate(1.3); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 40px 80px -30px rgba(15,15,14,.35); display: grid; grid-template-columns: 180px minmax(0,1fr); overflow: hidden; text-align: left; will-change: transform; }
+.panel aside { background: rgba(244,244,242,.92); padding: 16px 14px; display: grid; gap: 4px; align-content: start; font-size: 12.5px; color: var(--muted); border-right: 1px solid var(--hair); }
+.panel aside b { color: var(--ink); font-weight: 600; font-size: 13px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+.panel aside span { padding: 5px 8px; border-radius: 8px; display: flex; justify-content: space-between; }
+.panel aside span.on { background: var(--white); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.panel aside em { font-style: normal; font-size: 10.5px; background: var(--amber); color: var(--ink); border-radius: 999px; padding: 0 6px; }
+.panel main { padding: 18px 20px 20px; display: grid; gap: 12px; }
+.ph-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+.big { font: 400 34px/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.big small { font: 500 11px var(--f-ui); color: var(--ok); background: var(--ok-soft); padding: 3px 7px; border-radius: 999px; margin-left: 8px; vertical-align: middle; letter-spacing: 0; }
+.kp { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.kp div { border: 1px solid var(--hair); border-radius: 10px; padding: 8px 10px; font-size: 11.5px; color: var(--muted); }
+.kp b { display: block; color: var(--ink); font: 500 16px var(--f-display); font-variant-numeric: tabular-nums; }
+.rows { display: grid; gap: 0; border: 1px solid var(--hair); border-radius: 10px; overflow: hidden; font-size: 12px; }
+.rows div { display: grid; grid-template-columns: 1.3fr 1fr .7fr auto; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--hair); align-items: center; }
+.rows div:first-child { border-top: 0; background: var(--mist); color: var(--muted); font-size: 11px; }
+.rows .mono { font-family: var(--f-mono); font-size: 11.5px; }
+.float-chip { position: absolute; z-index: 3; background: #fff; border: 1px solid var(--hair); border-radius: 14px; padding: 10px 14px; box-shadow: var(--shadow); font-size: 12.5px; text-align: left; display: flex; gap: 10px; align-items: center; will-change: transform; }
+.float-chip b { display: block; font: 500 14.5px var(--f-display); }
+.float-chip em { font-style: normal; color: var(--muted); }
+.float-chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); flex: none; }
+.scroll-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: 12px; color: var(--muted); background: rgba(255,255,255,.85); border-radius: 999px; padding: 6px 12px; border: 1px solid var(--hair); }
+@media (max-width: 760px) { .panel { grid-template-columns: minmax(0,1fr); top: 30%; } .panel aside { display: none; } .gform { top: 4%; } .float-chip { display: none; } .rows div { grid-template-columns: 1.4fr 1fr auto; } .rows div > :nth-child(3) { display: none; } }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin-top: 56px; border-top: 1px solid var(--hair); text-align: left; }
+.stats > div { padding: 22px 18px 4px 0; }
+.stats > div + div { padding-left: 22px; border-left: 1px solid var(--hair); }
+.stats b { display: block; font: 300 44px/1.05 var(--f-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.stats > div > span { font-size: 13.5px; color: var(--muted); }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } .stats > div:nth-child(3) { border-left: 0; padding-left: 0; } .stats b { font-size: 34px; } }
+
+/* section scaffolding */
+.sec { padding-block: 140px 0; }
+.sec-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: end; border-top: 1px solid var(--hair); padding-top: 18px; }
+.sec-top p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 28em; justify-self: end; }
+.sec-top h2 { margin-top: 26px; }
+@media (max-width: 820px) { .sec-top { grid-template-columns: minmax(0,1fr); } .sec-top p { justify-self: start; } }
+
+/* what you get */
+.get { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; margin-top: 60px; }
+@media (max-width: 900px) { .get { grid-template-columns: minmax(0,1fr); } }
+.g-card { border-radius: var(--r); background: var(--mist); overflow: hidden; display: grid; grid-template-rows: 200px auto; transition: box-shadow .4s, transform .4s; }
+.g-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+.g-vis { position: relative; overflow: hidden; display: grid; place-items: center; }
+.g-vis::before { content: ""; position: absolute; inset: -30%; background: var(--g); filter: blur(40px); animation: drift 14s ease-in-out infinite alternate; }
+.g-mock { position: relative; width: 82%; background: rgba(255,255,255,.92); border-radius: 12px; box-shadow: 0 14px 30px -16px rgba(0,0,0,.3); padding: 12px 14px; font-size: 11.5px; color: var(--muted); display: grid; gap: 6px; }
+.g-mock b { color: var(--ink); font-weight: 600; }
+.g-mock .ln { height: 7px; border-radius: 4px; background: var(--mist-2); }
+.g-txt { padding: 18px 20px 22px; background: var(--white); }
+.g-txt span { font: 500 11px var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--gray); }
+.g-txt h3 { margin: 6px 0 6px; font-size: 19px; }
+.g-txt p { margin: 0; color: var(--muted); font-size: 14px; }
+.sheet-mini { width: 100%; border-collapse: collapse; font-family: var(--f-mono); font-size: 10.5px; }
+.sheet-mini td, .sheet-mini th { border: 1px solid var(--mist-2); padding: 3px 5px; text-align: left; white-space: nowrap; }
+.sheet-mini th { background: var(--mist); font-weight: 400; color: var(--gray); }
+/* live mock numbers: they pop when an "event" happens */
+[data-tick], [data-live], [data-slot], [data-reg] { display: inline-block; font-variant-numeric: tabular-nums; }
+.pop { animation: pop .6s cubic-bezier(.3,.7,.3,1); }
+@keyframes pop { 30% { transform: scale(1.25); color: var(--ok); } }
+tr.flash td { animation: rowin 1.2s ease; }
+@keyframes rowin { from { background: var(--amber-soft); } }
+
+/* use cases */
+.tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: var(--mist); margin-top: 50px; }
+.tabs button { border: 0; background: none; padding: 9px 16px; border-radius: 999px; font: 500 13.5px var(--f-ui); color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--white); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; margin-top: 34px; align-items: center; }
+@media (max-width: 900px) { .case { grid-template-columns: minmax(0,1fr); } }
+.case h3 { font: 300 34px/1.1 var(--f-display); letter-spacing: -.03em; }
+.case ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--ink-2); font-size: 15px; }
+.case li { display: flex; gap: 10px; }
+.case li::before { content: "—"; color: var(--gray); }
+.case .eg { margin-top: 18px; font-size: 13.5px; color: var(--muted); }
+.dash { border-radius: var(--r); background: var(--white); border: 1px solid var(--hair); box-shadow: var(--shadow); overflow: hidden; }
+.dash-h { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--hair); font-size: 13px; }
+.dash-h b { font-weight: 600; }
+.dash-b { padding: 14px 16px 16px; display: grid; gap: 12px; }
+.mail { border: 1px solid var(--hair); border-radius: 12px; padding: 12px 14px; font-size: 13px; display: grid; gap: 8px; }
+.mail .act { display: flex; gap: 8px; }
+.mail .act span { border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; }
+.bar2 { height: 8px; border-radius: 999px; background: var(--mist); overflow: hidden; }
+.bar2 i { display: block; height: 100%; background: var(--ink); border-radius: 999px; transition: width .8s cubic-bezier(.3,.7,.3,1); }
+
+/* network */
+.net { position: relative; margin-top: 40px; height: 520px; }
+.net svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.net line { stroke: #D9D9D3; stroke-width: 1; }
+.net .pulse { fill: var(--ink); }
+.node { position: absolute; transform: translate(-50%, -50%); font: 500 11px var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: center; display: grid; justify-items: center; gap: 8px; }
+.node i { width: 12px; height: 12px; border-radius: 50%; background: #CFCFC8; box-shadow: 0 0 0 6px rgba(207,207,200,.3); }
+.node.core i { width: 18px; height: 18px; background: var(--ink); box-shadow: 0 0 0 10px rgba(15,15,14,.08), 0 0 0 22px rgba(15,15,14,.04); }
+.node.core { color: var(--ink); }
+.node small { display: block; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--muted); max-width: 16em; font-weight: 400; }
+@media (max-width: 820px) { .net { height: 440px; } .node small { display: none; } }
+
+/* comparison */
+.cmp-wrap { margin-top: 60px; border-radius: 28px; background: linear-gradient(180deg, #EFEDE7, #E2DED3); padding: clamp(20px, 5vw, 70px); }
+.cmp { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); max-width: 880px; margin: 0 auto; font-size: 14px; }
+.cmp > div { padding: 13px 16px; border-bottom: 1px solid rgba(15,15,14,.08); }
+.cmp .h { font: 500 12px var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cmp .us { background: #FFF8E8; text-align: center; font-weight: 600; }
+.cmp .them { text-align: center; color: var(--muted); }
+.cmp .us.h { border-radius: 16px 16px 0 0; color: var(--ink); }
+.cmp .us.last { border-radius: 0 0 16px 16px; border-bottom: 0; }
+@media (max-width: 600px) { .cmp { font-size: 12.5px; } .cmp > div { padding: 10px 8px; } }
+
+/* ads: realistic social ad mocks (sample brands) */
+.ads { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.3fr); gap: 48px; margin-top: 60px; align-items: center; }
+@media (max-width: 960px) { .ads { grid-template-columns: minmax(0,1fr); } }
+.ads ul { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--ink-2); font-size: 15px; }
+.ads li { display: flex; gap: 10px; } .ads li::before { content: "—"; color: var(--gray); }
+.phones { display: flex; gap: 18px; justify-content: center; align-items: center; }
+@media (max-width: 960px) { .phones { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding: 30px 4px 20px; margin: 0 -4px; scrollbar-width: none; } .phones::-webkit-scrollbar { display: none; } }
+.ph { width: 214px; flex: none; aspect-ratio: 9 / 17.5;   /* close to the 9:16 Reels, so they fill the screen with only a sliver trimmed */ border-radius: 34px; background: #111; padding: 7px; box-shadow: 0 30px 60px -24px rgba(15,15,14,.45); scroll-snap-align: center; }
+.ph:nth-child(2) { transform: translateY(-28px); }
+@media (max-width: 960px) { .ph:nth-child(2) { transform: none; } }
+/* hover a Reel and it pops out to watch; the others step back */
+.phones .ph { position: relative; transition: transform .9s cubic-bezier(.22,.61,.36,1), box-shadow .9s ease, opacity .7s ease, filter .7s ease; }
+.ph.pop { cursor: zoom-in; outline: none; }
+@media (min-width: 961px) {   /* the Reels sit tucked behind "your ad here", tilted and soft; hover one and it slides out to watch */
+  .phones { gap: 0; }
+  .phones .ph:nth-child(2) { z-index: 3; transform: translateY(-14px); }
+  .ph.pop { z-index: 1; filter: blur(2.5px) saturate(.85); }
+  .ph.pop:first-child { transform: translateX(78px) rotate(-7deg) scale(.86); }
+  .ph.pop:last-child { transform: translateX(-78px) rotate(7deg) scale(.86); }
+}
+@media (hover: hover) and (min-width: 961px) {
+  .ph.pop:hover, .ph.pop:focus-visible { z-index: 5; filter: none; box-shadow: 0 46px 80px -32px rgba(15,15,14,.5); }
+  .ph.pop:first-child:hover, .ph.pop:first-child:focus-visible { transform: translate(-22px, -10px) rotate(-1.5deg) scale(1.22); }
+  .ph.pop:last-child:hover, .ph.pop:last-child:focus-visible { transform: translate(22px, -10px) rotate(1.5deg) scale(1.22); }
+  .phones:has(.ph.pop:hover) .ph:not(:hover), .phones:has(.ph.pop:focus-visible) .ph:not(:focus-visible) { opacity: .6; filter: saturate(.7) blur(1.5px); }
+}
+
+.scr { position: relative; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: #000; color: #fff; font: 400 11px/1.35 var(--f-ui); }
+.scr .bg { position: absolute; inset: 0; background-size: cover; background-position: center; animation: kb 12s ease-in-out infinite alternate; }
+.scr .shade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.35), transparent 22%, transparent 55%, rgba(0,0,0,.65)); }
+@keyframes kb { from { transform: scale(1.02) translate(0,0); } to { transform: scale(1.14) translate(-3%, -2%); } }
+.ad-top { position: absolute; top: 14px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; z-index: 2; }
+.ad-top i { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #fff; background: var(--av); flex: none; }
+.ad-top b { font-weight: 600; font-size: 11.5px; display: block; }
+.ad-top small { opacity: .85; font-size: 10px; }
+.ad-top em { margin-left: auto; font-style: normal; font-size: 16px; line-height: 1; opacity: .9; }
+.side { position: absolute; right: 10px; bottom: 96px; display: grid; gap: 14px; justify-items: center; z-index: 2; font-size: 9.5px; text-align: center; }
+.side svg { width: 22px; height: 22px; display: block; margin: 0 auto 2px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.side .heart { animation: beat 2.4s ease-in-out infinite; transform-origin: center; }
+@keyframes beat { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.25); } }
+.cap { position: absolute; left: 12px; right: 48px; bottom: 58px; z-index: 2; }
+.cap b { display: block; font: 600 15px/1.2 var(--f-display); letter-spacing: -.01em; margin-bottom: 4px; }
+.cta-bar { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 2; background: #fff; color: #111; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font: 600 12px var(--f-ui); }
+.prog { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; gap: 3px; z-index: 3; }
+.prog span { flex: 1; height: 2px; border-radius: 2px; background: rgba(255,255,255,.4); overflow: hidden; }
+.prog span:first-child::after { content: ""; display: block; height: 100%; background: #fff; animation: fill 6s linear infinite; }
+@keyframes fill { from { width: 0; } to { width: 100%; } }
+.story .ad-top { top: 18px; }
+.sticker { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-4deg); z-index: 2; background: #fff; color: #111; border-radius: 12px; padding: 8px 14px; font: 600 16px var(--f-display); letter-spacing: -.02em; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+.sticker small { display: block; font: 500 10px var(--f-ui); color: #666; letter-spacing: 0; }
+.swipe { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2; background: #fff; color: #111; border-radius: 999px; padding: 8px 16px; font: 600 12px var(--f-ui); white-space: nowrap; animation: nudge 2s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translate(-50%, -4px); } }
+.scr.feed { background: #fff; color: #111; }
+.feed .ad-top { position: static; padding: 30px 12px 8px; }
+.feed .ad-top i { border-color: #eee; }
+.feed .ad-top small { color: #777; }
+.feed .post { position: relative; aspect-ratio: 1; overflow: hidden; }
+.feed .post .bg { position: absolute; inset: 0; }
+.feed .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: #F3F3F1; font: 600 10.5px var(--f-ui); }
+.feed .row span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed .row span:last-child { background: #111; color: #fff; border-radius: 7px; padding: 5px 10px; white-space: nowrap; }
+.feed .meta { padding: 8px 12px; font-size: 10.5px; color: #333; display: grid; gap: 4px; }
+.feed .icons { display: flex; gap: 10px; } .feed .icons svg { width: 18px; height: 18px; }
+.scr.blank-ad { background: var(--mist); color: var(--muted); }
+.blank-ad .ya { position: absolute; inset: 12px; border: 1.5px dashed #CFCFC8; border-radius: 20px; display: grid; place-content: center; justify-items: center; gap: 10px; text-decoration: none; color: inherit; text-align: center; transition: border-color .3s, background .3s; }
+.blank-ad .ya:hover { border-color: var(--ink); background: rgba(255,255,255,.6); }
+.blank-ad .ya i { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; font: 300 26px/1 var(--f-display); font-style: normal; color: var(--ink); box-shadow: 0 8px 20px -10px rgba(15,15,14,.35); }
+.blank-ad .ya b { font: 500 17px var(--f-display); letter-spacing: -.02em; color: var(--ink); }
+.blank-ad .ya small { font-size: 11.5px; }
+.samp { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; }
+.scr video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* domains: a rotating ring of business logos; the one that reaches the center pops up and opens into its own domain */
+.dm { text-align: center; }
+.dm h2 { margin-top: 26px; }
+.dm-stage { position: relative; height: 340px; margin-top: 36px; overflow: hidden; }
+.dm-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dm-line path { fill: none; stroke: var(--hair); stroke-width: 1.5; }
+.dm-av { position: absolute; left: 0; top: 0; width: 60px; height: 60px; padding: 0; cursor: pointer; transition: opacity .25s; border-radius: 50%; border: 2px solid var(--white); background: var(--white) center / 78% no-repeat; box-shadow: 0 10px 24px -10px rgba(15,15,14,.35), inset 0 0 0 1px var(--hair); will-change: transform; }
+.dm-av.blank { background: var(--white); box-shadow: 0 10px 24px -12px rgba(15,15,14,.25), inset 0 0 0 1.5px var(--hair); }
+.dm-av.blank::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; border: 1.5px dashed #D6D6D0; }
+.dm-pill { position: absolute; left: 50%; top: 0; z-index: 20; will-change: left, top; height: 84px; width: 84px; transform: translate(-50%, -50%); border-radius: 999px; overflow: hidden; background: var(--white); border: 3px solid var(--white); box-shadow: 0 34px 60px -28px rgba(15,15,14,.55), inset 0 0 0 1px var(--hair); transition: width .55s cubic-bezier(.6,0,.4,1); }
+.dm-pill.open { width: var(--pw, 340px); transition: width .8s cubic-bezier(.34,1.45,.64,1); }
+.dm-bg, .dm-logo { position: absolute; inset: 0; transition: opacity .5s; }
+.dm-bg { background: center / cover; opacity: 0; }
+.dm-logo { background: center / 58px no-repeat; }
+.dm-pill.open .dm-bg { opacity: 1; }
+.dm-pill.open .dm-logo { opacity: 0; }
+.dm-pill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,.2) 50%, rgba(0,0,0,.45)); opacity: 0; transition: opacity .5s; }
+.dm-pill.open:not(.blank)::after { opacity: 1; }
+.dm-pill.blank .dm-logo::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; border: 1.5px dashed #D6D6D0; transition: opacity .3s; }
+.dm-pill.blank.open { background: var(--mist); }
+.dm-url { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 10px; color: #fff; font: 500 clamp(17px, 1.9vw, 23px)/1 var(--f-display); letter-spacing: -.02em; white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+.dm-pill.blank .dm-url { color: var(--gray); text-shadow: none; }
+.dm-url svg { width: .7em; height: .7em; opacity: .85; flex: none; }
+.dm-pill.open .dm-url { opacity: 1; transform: none; transition-delay: .4s; }
+.dm-who { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; white-space: nowrap; font-size: 13.5px; color: var(--muted); transition: opacity .3s; }
+.dm-who b { color: var(--ink); font-weight: 600; }
+.dm-who .chip-s { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; }
+.dm-lead { margin: 8px 0 0; font: 500 17px var(--f-ui); color: var(--ink); }
+.dm-sub { margin: 8px auto 0; max-width: 34em; color: var(--gray); font-size: 15px; }
+@media (max-width: 700px) { .dm-stage { height: 350px; } }
+
+/* process */
+.proc { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 0; margin-top: 60px; border-top: 1px solid var(--hair); }
+.proc div { padding: 18px 14px 0 0; position: relative; }
+.proc div::before { content: ""; position: absolute; top: -4px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.proc span { font: 500 11px var(--f-ui); color: var(--gray); letter-spacing: .08em; }
+.proc b { display: block; margin-top: 6px; font: 500 15px var(--f-display); }
+.proc p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+@media (max-width: 900px) { .proc { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px 16px; border-top: 0; } .proc div { border-top: 1px solid var(--hair); } }
+
+/* pricing */
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; margin-top: 60px; }
+.bill-h { display: block; margin: 60px 0 0; font: 500 11.5px var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.bill-h + .plans { margin-top: 14px; }
+@media (max-width: 820px) { .plans { grid-template-columns: minmax(0,1fr); } }
+.plan { border-radius: var(--r); border: 1px solid var(--hair); padding: 28px; display: grid; gap: 12px; background: var(--white); }
+.plan.hot { border-color: var(--ink); box-shadow: var(--shadow); }
+.plan .tag { justify-self: start; font: 500 11.5px var(--f-ui); letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--mist); color: var(--muted); }
+.plan.hot .tag { background: var(--amber); color: var(--ink); }
+.plan .price { font: 300 60px/1 var(--f-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.plan .price small { font: 400 15px var(--f-ui); color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+.plan .price.wip { font-size: clamp(32px, 4vw, 44px); line-height: 60px; color: var(--gray); }
+.plan .mo { color: var(--ink-2); }
+.plan .mo b { font: 400 22px var(--f-display); }
+.plan ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--ink-2); font-size: 14.5px; }
+.plan li { display: flex; gap: 10px; }
+.plan li::before { content: "✓"; font-weight: 700; }
+.costs { margin-top: 18px; border-radius: var(--r); background: var(--mist); padding: 24px 28px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.7fr); gap: 28px; }
+@media (max-width: 820px) { .costs { grid-template-columns: minmax(0,1fr); } }
+.costs h3 { font: 300 26px/1.1 var(--f-display); letter-spacing: -.03em; }
+.costs > div > p { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+.cl { margin: 0; padding: 0; list-style: none; }
+.cl li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--hair); font-size: 14.5px; }
+.cl li:last-child { border-bottom: 0; font-weight: 600; }
+.cl em { font-style: normal; color: var(--muted); font-size: 13px; display: block; font-weight: 400; }
+.cl strong { font: 400 18px var(--f-display); white-space: nowrap; }
+
+/* closing */
+.close { text-align: center; padding-block: 150px 40px; }
+.pill-img { display: inline-block; width: 1.9em; height: .9em; border-radius: 999px; vertical-align: -.05em; margin: 0 .08em; background: var(--g); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.close .lede { margin: 22px auto 0; }
+.close .ctas { display: flex; justify-content: center; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+.live { margin-top: 90px; border-top: 1px solid var(--hair); padding-top: 18px; text-align: left; }
+.live-h { display: flex; justify-content: space-between; font: 500 11.5px var(--f-ui); letter-spacing: .12em; text-transform: uppercase; }
+.live-h span:last-child { color: var(--muted); }
+.ticker { overflow: hidden; margin-top: 18px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.ticker-in { display: flex; gap: 46px; width: max-content; animation: tick 40s linear infinite; }
+.ev { display: grid; grid-template-columns: 18px auto; gap: 2px 10px; font-size: 13px; min-width: 230px; }
+.ev i { grid-row: span 2; width: 16px; height: 16px; border-radius: 5px; background: var(--amber-soft); border: 1px solid #EDD9A5; margin-top: 2px; }
+.ev b { font-weight: 500; }
+.ev span { color: var(--gray); font-size: 12px; }
+@keyframes tick { to { transform: translateX(-50%); } }
+.foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-block: 30px 46px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--hair); margin-top: 60px; }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav"><div class="wrap nav-in">
+  <a class="logo" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#0F0F0E"/><rect x="6" y="7" width="12" height="2" rx="1" fill="#F2B34B"/><rect x="6" y="11" width="8" height="2" rx="1" fill="#fff"/><rect x="6" y="15" width="10" height="2" rx="1" fill="#fff" opacity=".6"/></svg>order desk</a>
+  <div class="links"><a href="#get">What you get</a><a href="#who">Who it's for</a><a href="#how">How it works</a><a href="#pricing">Pricing</a></div>
+  <a class="btn btn-dark" href="#start"><span class="dot"></span>Book a free chat</a>
+</div></nav>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <span class="kicker">From Google Forms to a real website</span>
+    <h1 class="two"><span class="g">Your Google Form,</span><span class="b">grown into a business.</span></h1>
+    <p class="lede">A clean website on your own domain, a database you own, a dashboard for orders, customers or members, and emails that go out on their own. Payments through Venmo and Zelle. Ads when you're ready to grow.</p>
+    <div class="ctas"><a class="btn btn-dark" href="#start"><span class="dot"></span>Book a free chat</a><a class="btn btn-light" href="#who">See what it can do</a></div>
+  </div>
+  <div class="wrap">
+    <div class="stage" id="stage">
+      <div class="scene"></div>
+      <div class="gform" id="gform" aria-hidden="true">
+        <b>Order Form</b><p>Please fill out to place your order!</p>
+        <div class="gfield">Name *</div><div class="gfield">Phone number *</div><div class="gfield">How many? *</div><div class="gfield">Pickup date *</div>
+        <div class="note">Never submit passwords through Google Forms.</div>
+      </div>
+      <div class="gsheet" id="gsheet" aria-hidden="true">
+        <div class="gs-top"><i></i><b>Order Form (Responses)</b></div>
+        <div class="gs-fx">fx</div>
+        <table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr><tr><th>1</th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>2</th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>3</th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>4</th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>5</th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>6</th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>7</th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>8</th><td></td><td></td><td></td><td></td><td></td></tr></table>
+      </div>
+      <div class="panel" id="panel">
+        <aside><b>■ your business</b><span class="on">Overview</span><span>Orders <em>6</em></span><span>Customers</span><span>Members</span><span>Emails</span><span>Settings</span></aside>
+        <main>
+          <div class="ph-top"><span>This week</span><span class="chip-s c-ok">Live</span></div>
+          <div class="big">$<span data-count="2486">2,486</span><small>▲ 24%</small></div>
+          <div class="kp"><div><b data-count="58">58</b>orders</div><div><b data-count="214">214</b>customers</div><div><b data-count="6">6</b>awaiting payment</div></div>
+          <div class="rows">
+            <div><span>Name</span><span>Item</span><span>Total</span><span>Status</span></div>
+            <div><span>Maya R.</span><span>2 × Large tray</span><span class="mono">$48</span><span class="chip-s c-warn">Unpaid</span></div>
+            <div><span>Jordan T.</span><span>Sat 10:00 pickup</span><span class="mono">$22</span><span class="chip-s c-ok">Paid</span></div>
+            <div><span>Priya K.</span><span>Waitlist · Fall league</span><span class="mono">—</span><span class="chip-s c-mist">Joined</span></div>
+          </div>
+        </main>
+      </div>
+      <div class="float-chip" id="chip1" style="left:3%; top:58%"><i></i><div><b>New order · $48</b><em>Paid on Venmo</em></div></div>
+      <div class="float-chip" id="chip2" style="right:3%; top:18%"><i style="background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)"></i><div><b>Reminder sent</b><em>to 64 members</em></div></div>
+      <span class="scroll-hint">↓ Scroll: watch the form become a business</span>
+    </div>
+    <div class="stats">
+      <div><b><span data-count="0">0</span>%</b><span>platform cut on your orders</span></div>
+      <div><b><span data-count="2">2</span>–3 wk</b><span>from first chat to launch</span></div>
+      <div><b><span data-count="100">100</span>%</b><span>yours: site, data and domain in your name</span></div>
+      <div><b><span data-count="0">0</span></b><span>lock-in: stop the monthly and it keeps running</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="get">
+  <div class="wrap">
+    <div class="sec-top"><div><span class="kicker boxed">What you get</span><h2 class="two reveal"><span class="g">Everything a Google Form</span><span class="b">can't do on its own.</span></h2></div><p>One setup, built around how you already work. Keep your Google account, your data and your customers.</p></div>
+    <div class="get">
+      <div class="g-card reveal"><div class="g-vis" style="--g: radial-gradient(circle at 30% 40%, #F7D9A0, transparent 55%), radial-gradient(circle at 70% 70%, #F2E8D6, transparent 55%)"><div class="g-mock"><b>yourbusiness.com</b><div class="ln" style="width:70%"></div><div class="ln" style="width:90%"></div><div style="display:flex;gap:6px;margin-top:4px"><span class="chip-s c-ink">Order now</span><span class="chip-s c-mist">Menu</span></div></div></div><div class="g-txt"><span>01 · Website</span><h3>A real website</h3><p>Clean, fast, mobile-first, on your own domain. Your photos, your menu or sign-up, your brand.</p></div></div>
+      <div class="g-card reveal"><div class="g-vis" style="--g: radial-gradient(circle at 40% 30%, #DDEFE2, transparent 55%), radial-gradient(circle at 60% 70%, #F4F4F2, transparent 60%)"><div class="g-mock"><table class="sheet-mini"><tr><th></th><th>A</th><th>B</th><th>C</th></tr><tr><th>1</th><td>Name</td><td>Item</td><td>Paid</td></tr><tr><th>2</th><td>Maya R.</td><td>Tray</td><td>✓</td></tr><tr data-row><th>3</th><td>Leo M.</td><td>RSVP</td><td>—</td></tr></table></div></div><div class="g-txt"><span>02 · Database</span><h3>A database you own</h3><p>Every order, customer or member is a row in your own Google Sheet. Nothing locked away.</p></div></div>
+      <div class="g-card reveal"><div class="g-vis" style="--g: radial-gradient(circle at 30% 60%, #E9E4F5, transparent 55%), radial-gradient(circle at 70% 30%, #F7E3C4, transparent 55%)"><div class="g-mock"><b>Today</b><div style="display:flex;justify-content:space-between"><span>Orders</span><b data-tick="orders">12</b></div><div class="bar2"><i data-bar="orders" style="width:72%"></i></div><div style="display:flex;justify-content:space-between"><span>Members going</span><b data-tick="going">41</b></div><div class="bar2"><i data-bar="going" style="width:56%"></i></div></div></div><div class="g-txt"><span>03 · Dashboard</span><h3>A dashboard on your phone</h3><p>Orders, customers or members at a glance. Mark paid, cap spots, block days off.</p></div></div>
+      <div class="g-card reveal"><div class="g-vis" style="--g: radial-gradient(circle at 30% 40%, #F3DCC7, transparent 55%), radial-gradient(circle at 70% 70%, #EDE9E1, transparent 55%)"><div class="g-mock"><b>Are you coming Friday?</b><span><b data-tick="going">41</b> going so far. Tap one, we'll keep count.</span><div style="display:flex;gap:6px"><span class="chip-s c-ink">I'm in</span><span class="chip-s c-mist">Can't make it</span></div></div></div><div class="g-txt"><span>04 · Emails</span><h3>Emails that send themselves</h3><p>Confirmations, payment requests, reminders and mass updates to your whole list, from your own Gmail.</p></div></div>
+      <div class="g-card reveal"><div class="g-vis" style="--g: radial-gradient(circle at 40% 40%, #DDEBF7, transparent 55%), radial-gradient(circle at 70% 70%, #E4F2E9, transparent 55%)"><div class="g-mock"><b>Pay $<span data-tick="pay">48</span></b><span>Venmo or Zelle · within 10 minutes</span><div style="display:flex;gap:6px"><span class="chip-s c-ok" data-paid>Paid ✓</span><span class="chip-s c-mist">Receipt sent</span></div></div></div><div class="g-txt"><span>05 · Payments</span><h3>Venmo and Zelle</h3><p>Payment requests go out with every order. No platform cut, and no new accounts for your customers.</p></div></div>
+      <div class="g-card reveal"><div class="g-vis" style="--g: radial-gradient(circle at 30% 40%, #F6C9B4, transparent 55%), radial-gradient(circle at 70% 70%, #F2B34B, transparent 60%)"><div class="g-mock"><b>Reel · 0:24</b><div class="ln" style="height:46px;border-radius:8px;background:linear-gradient(120deg,#F2B34B,#E58F6A)"></div><span><span data-tick="views">1.8</span>k views · <span data-tick="taps">42</span> link taps</span></div></div><div class="g-txt"><span>06 · Ads</span><h3>Ads that bring people in</h3><p>Promo videos and social ads that point straight to your new site, so launch day isn't quiet.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="who">
+  <div class="wrap">
+    <div class="sec-top"><div><span class="kicker boxed">Who it's for</span><h2 class="two reveal"><span class="g">Shops, makers, communities.</span><span class="b">Anyone outgrowing a form.</span></h2></div><p>The same core (site, database, dashboard, emails, payments) shaped around what you run.</p></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="case" id="case"></div>
+  </div>
+</section>
+
+<section class="sec" id="sites">
+  <div class="wrap dm">
+    <span class="kicker boxed">Your own domain</span>
+    <h2 class="two reveal"><span class="g">Every business gets</span><span class="b">its own address.</span></h2>
+    <div class="dm-stage" id="dmStage" aria-label="Businesses and their own web addresses">
+      <svg class="dm-line" aria-hidden="true"><path id="dmLine"/></svg>
+      <div class="dm-pill" id="dmPill"><div class="dm-bg" id="dmBg"></div><div class="dm-logo" id="dmLogo"></div><div class="dm-url" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="dmUrl"></span></div></div>
+      <div class="dm-who" id="dmWho"></div>
+    </div>
+    <p class="dm-lead">One business, one address, one place to order or sign up.</p>
+    <p class="dm-sub">Your name in the address bar instead of a form link, and it stays yours. bsbakes.com is a live client site and thehoopministry.com is a concept in progress. The blank spots are open for yours.</p>
+  </div>
+</section>
+<script>
+(() => {
+  // around the ring; B's Bakes is the real client, the blanks are open spots
+  const SITES = [
+    [0, "yourshop.com"], [0, "yourleague.org"], [0, "yourstudio.com"], [0, "yourpopup.com"],
+    ["B's Bakes", "bsbakes.com", "img/bsbakes-logo.webp", "img/bsbakes-reel-poster.webp", "Live"],
+    ["The Hoop Ministry", "thehoopministry.com", "img/hoop-logo.svg", "img/hoop-gym.webp", "Concept"],
+    [0, "yourbakery.com"], [0, "yourclass.com"], [0, "yourbbq.com"], [0, "yourteam.org"],
+  ];
+  const N = SITES.length, $ = id => document.getElementById(id);
+  const stage = $("dmStage"), pill = $("dmPill"), bg = $("dmBg"), logo = $("dmLogo"), url = $("dmUrl"), who = $("dmWho"), line = $("dmLine");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let base = 4, u = 0, jump = null, hover = false, on = true, speed = 1, shown = -1, now = 0;
+  const avs = SITES.map(([name, dom, lg], i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "dm-av" + (name ? "" : " blank");
+    if (lg) b.style.backgroundImage = `url(${lg})`;
+    b.setAttribute("aria-label", name ? `${name}: ${dom}` : `Open spot: ${dom}`);
+    b.addEventListener("click", () => select(i));
+    stage.appendChild(b); return b;
+  });
+  function select(i) {                                                  // spring straight to that one, measured from where the ring really is
+    const f = pos(); let d = ((i - f) % N + N) % N; if (d > N / 2) d -= N;
+    if (Math.abs(d) > .02) jump = { from: f, d, t0: now, to: i };
+  }
+  // hovering a business brings it to the center: only real pointer movement counts (not an icon sliding under a still pointer), after a short dwell
+  let hoverI = -1, hoverT = 0;
+  stage.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch") return;
+    const b = e.target.closest && e.target.closest(".dm-av"), i = b ? avs.indexOf(b) : -1;
+    if (i === hoverI) return; hoverI = i; clearTimeout(hoverT);
+    if (i >= 0) hoverT = setTimeout(() => select(i), 140);
+  });
+  stage.addEventListener("pointerleave", () => { hoverI = -1; clearTimeout(hoverT); });
+  let resume = false;                                                   // after a click or hover, catch up to the flow a bit quicker
+  stage.addEventListener("pointerenter", () => hover = true); stage.addEventListener("pointerleave", () => { hover = false; resume = true; });
+  function geo() {
+    const W = stage.clientWidth, narrow = W < 700;
+    const g = narrow ? { pillY: 86, arcTop: 250, R: W * 1.3, gap: [0, .17, .32, .45, .58], size: [84, 44, 38, 33, 29], fade: [2.6, 3.4], who: 146 }
+                     : { pillY: 122, arcTop: 122, R: W * 1.05, gap: [0, .19, .245, .295, .34, .385, .44], size: [84, 56, 50, 45, 41, 37, 33], fade: [4.5, 5], who: 184 };
+    g.W = W; g.cx = W / 2; g.arcY = dx => g.arcTop + g.R - Math.sqrt(g.R * g.R - dx * dx); return g;
+  }
+  // within each slot: a slow creep (the business sits in the center), then a smooth glide to the next one
+  const T = 4600, smoother = x => x * x * x * (x * (x * 6 - 15) + 10);
+  const pos = () => jump ? jump.cur : base + u * .1 + .9 * smoother(Math.max(0, (u - .64) / .36));
+  function place(P) {
+    const g = geo(), last = g.gap.length - 1, idx = ((Math.round(P)) % N + N) % N;
+    const pillOn = !jump && (calm || u < .62);     // the pill rides the center icon while it sits in the middle (u = time within the slot)
+    let px = g.cx, py = g.pillY;
+    avs.forEach((b, i) => {
+      let o = ((i - P) % N + N) % N; if (o > N / 2) o -= N;
+      const a = Math.abs(o), sg = o < 0 ? -1 : 1, k = Math.min(Math.floor(a), last - 1), t = Math.min(1, a - k);
+      const gap = g.gap[k] + (g.gap[k + 1] - g.gap[k]) * t, size = g.size[k] + (g.size[k + 1] - g.size[k]) * t;
+      const x = g.cx + sg * gap * g.W;
+      let y = g.arcY(sg * gap * g.W);
+      if (a < 1) { const e = t * t * (3 - 2 * t); y = g.pillY + (g.arcY(g.gap[1] * g.W) - g.pillY) * e; }
+      const fade = a <= g.fade[0] ? 1 : Math.max(0, 1 - (a - g.fade[0]) / (g.fade[1] - g.fade[0]));
+      const m = calm ? 0 : Math.min(1, a * 1.5);
+      const bob = m * Math.sin(now / 1300 + i * 1.9) * 4, drift = m * Math.cos(now / 1700 + i * 2.3) * 2.5, breathe = 1 + m * Math.sin(now / 2100 + i) * .03;
+      if (i === idx) { px = x; py = y; }
+      b.style.width = b.style.height = size + "px";
+      b.style.transform = `translate(${x - size / 2 + drift}px, ${y - size / 2 + bob}px) scale(${breathe})`;
+      b.style.opacity = pillOn && i === idx ? 0 : fade;
+      b.style.zIndex = String(10 - Math.round(a));
+      b.tabIndex = fade > .5 ? 0 : -1;
+    });
+    if (idx !== shown) { shown = idx; setPill(idx); }
+    pill.style.left = px + "px"; pill.style.top = py + "px"; pill.style.visibility = pillOn ? "" : "hidden";
+    pill.classList.toggle("open", pillOn && (calm || (u > .05 && u < .5)));
+    who.style.top = g.who + "px"; who.style.opacity = pillOn && (calm || (u > .05 && u < .52)) ? 1 : 0;
+    pill.style.setProperty("--pw", Math.min(g.W < 700 ? Math.min(300, g.W - 64) : 340, g.W * (g.W < 700 ? 1 : .32)) + "px");
+    const r = .49 * g.W; line.setAttribute("d", `M${g.cx - r},${g.arcY(-r)} A${g.R},${g.R} 0 0 1 ${g.cx + r},${g.arcY(r)}`);
+  }
+  function setPill(i) {
+    const [name, dom, lg, photo, status] = SITES[i];
+    pill.classList.toggle("blank", !name);
+    logo.style.backgroundImage = lg ? `url(${lg})` : "none"; bg.style.backgroundImage = photo ? `url(${photo})` : "none";
+    url.textContent = dom;
+    who.innerHTML = name ? `<b>${name}</b><span class="chip-s ${status === "Live" ? "c-ok" : "c-warn"}">${status}</span>` : `<b>Your business</b><span class="chip-s c-mist">Open spot</span>`;
+  }
+  let last = 0;
+  function loop(t) {
+    const dt = Math.min(64, t - (last || t)); last = t; now = t;
+    const go = !on || document.hidden ? 0 : hover ? (u < .4 ? 1 : 0) : 1;    // on hover the ring holds with the pill open
+    speed += (go - speed) * (go ? .2 : .08);
+    if (jump) {
+      const p = Math.min(1, (t - jump.t0) / 850), e = p >= 1 ? 1 : 1 - Math.exp(-6 * p) * Math.cos(7.5 * p);   // spring to the clicked one
+      jump.cur = jump.from + jump.d * e;
+      if (p >= 1) { base = jump.to; u = .06; jump = null; resume = true; }   // land already opening
+    } else if (!calm) {
+      u += dt / T * speed * (resume && !hover ? 2.2 : 1);
+      if (u >= 1) { u -= 1; base = (base + 1) % N; resume = false; }
+    }
+    if (on) place(pos());
+    requestAnimationFrame(loop);
+  }
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => on = e.isIntersecting), { threshold: .1 }).observe(stage);
+  addEventListener("resize", () => place(pos()));
+  place(pos()); requestAnimationFrame(loop);
+})();
+</script>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <h2 class="two reveal" style="max-width:16ch"><span class="g">One setup.</span><span class="b">Everything talks to each other.</span></h2>
+    <div class="net" id="net"><svg viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><g id="lines"></g><g id="pulses"></g></svg></div>
+    <div class="proc">
+      <div><span>01</span><b>Free chat</b><p>How you take orders or sign-ups today.</p></div>
+      <div><span>02</span><b>First demo</b><p>Your form, rebuilt as a site.</p></div>
+      <div><span>03</span><b>Your feedback</b><p>Logic, wording, look.</p></div>
+      <div><span>04</span><b>Polish + test</b><p>Every path, every email.</p></div>
+      <div><span>05</span><b>Final look</b><p>On your phone and laptop.</p></div>
+      <div><span>06</span><b>You approve</b><p>Nothing goes live before that.</p></div>
+      <div><span>07</span><b>Train + launch</b><p>On your own phone, then go.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-top"><div><span class="kicker boxed">The difference</span><h2 class="two reveal"><span class="g">Built to run a business.</span><span class="b">Not just collect answers.</span></h2></div><p>What changes when your Google Form becomes a real system.</p></div>
+    <div class="cmp-wrap">
+      <div class="cmp">
+        <div class="h">What you get</div><div class="h us">order desk</div><div class="h them">Google Form</div>
+        <div>Your own website and domain</div><div class="us">✓</div><div class="them">—</div>
+        <div>Limits that close full slots or spots</div><div class="us">✓</div><div class="them">—</div>
+        <div>Payment requests by Venmo or Zelle</div><div class="us">✓</div><div class="them">—</div>
+        <div>Confirmation, reminder and mass emails</div><div class="us">✓</div><div class="them">—</div>
+        <div>Dashboard for orders, customers, members</div><div class="us">✓</div><div class="them">Raw sheet</div>
+        <div>Your data in your Google account</div><div class="us">✓</div><div class="them">✓</div>
+        <div>A person who keeps it working</div><div class="us last">✓</div><div class="them">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="ads">
+  <div class="wrap">
+    <div class="ads">
+      <div><span class="kicker boxed">Ads</span><h2 class="two reveal" style="margin-top:26px"><span class="g">Then we bring</span><span class="b">people to it.</span></h2>
+        <p class="lede" style="margin-top:18px">Launch ads made for you, sized for Reels, Stories and the feed, each pointing straight to your new site.</p>
+        <ul><li>Short promo videos and photo ads</li><li>Captions and calls to action written for your audience</li><li>Every tap lands on your order or sign-up page</li></ul></div>
+      <div>
+        <div class="phones" aria-label="Order Desk's own ad in front, with a real Reel for B's Bakes and a concept Reel for a basketball ministry">
+          <div class="ph pop" tabindex="0"><div class="scr reel">
+            <video id="reel" src="img/bsbakes-reel.mp4" poster="img/bsbakes-reel-poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Instagram Reel for B's Bakes: señorita bread flavors, then ordering on bsbakes.com"></video>
+          </div></div>
+          <div class="ph"><div class="scr reel">
+            <video id="adv" src="img/orderdesk-ad.mp4" poster="img/orderdesk-ad-poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Order Desk's own 24-second ad: a phone flooded with order texts turns into one clean dashboard on a laptop and phone"></video>
+          </div></div>
+          <div class="ph pop" tabindex="0"><div class="scr reel">
+            <video id="reel2" class="ad-vid" src="img/hoop-reel.mp4" poster="img/hoop-reel-poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Concept Reel for a basketball ministry: sign up, get the invite, tap I'm in, check in at the door"></video>
+          </div></div>
+        </div>
+        <p class="samp">In front: our own ad. B's Bakes: a real Reel we made. The Hoop Ministry: a concept Reel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="pricing">
+  <div class="wrap">
+    <div class="sec-top"><div><span class="kicker boxed">Pricing</span><h2 class="two reveal"><span class="g">One setup fee.</span><span class="b">A small monthly.</span></h2></div><p>Two separate bills: our fee for building and looking after it, and the small running costs, paid straight to Google, Cloudflare and your domain company in your name.</p></div>
+    <p class="bill-h">What you pay us</p>
+    <div class="plans">
+      <div class="plan hot"><span class="tag">Founding client · 2 spots</span><div class="price wip">Work in progress</div><div class="mo">One-time setup, then a small monthly locked for 12 months</div><ul><li>Half to start, half when you approve it</li><li>Monthly starts the month after launch</li><li>In exchange for a short testimonial and your before/after numbers</li><li>Stop the monthly anytime; the site stays yours</li></ul></div>
+      <div class="plan"><span class="tag">Regular</span><div class="price wip">Work in progress</div><div class="mo">One-time setup, then a small monthly</div><ul><li>The same package, once founding spots are filled</li><li>Two to three weeks from first chat to launch</li><li>Ads and promo videos quoted per campaign</li><li>Stop the monthly anytime; the site stays yours</li></ul></div>
+    </div>
+    <div class="costs">
+      <div><span class="bill-h" style="margin:0 0 10px">What it costs to run</span><h3>Paid in your name, not to us</h3><p>Straight to Google, Cloudflare and your domain company. Nothing resold or marked up. If you ever stop our monthly, this is all your site costs to keep running.</p></div>
+      <ul class="cl">
+        <li><span>Website hosting<em>Cloudflare free plan</em></span><strong>$0</strong></li>
+        <li><span>Database and dashboard<em>Your Google account</em></span><strong>$0</strong></li>
+        <li><span>Emails<em>From your Gmail, about 100 a day</em></span><strong>$0</strong></li>
+        <li><span>Your domain<em>yourbusiness.com, renews yearly</em></span><strong>~$12–20 / yr</strong></li>
+        <li><span>Total</span><strong>~$1–2 / mo</strong></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="start">
+  <div class="wrap">
+    <span class="kicker">Next step</span>
+    <h2 style="margin-top:20px"><span style="color:var(--gray)">Your form <span class="pill-img" style="--g:linear-gradient(120deg,#E9E4F5,#9C8CC9)"></span> today.</span><br>Your business <span class="pill-img" style="--g:linear-gradient(120deg,#F7D9A0,#F2B34B)"></span> next month.</h2>
+    <p class="lede">Start with a free 30-minute chat about how you take orders or sign-ups today. To book it, reply to the message this link came in.</p>
+    <div class="ctas"><a class="btn btn-light" href="#who">See what it can do</a><a class="btn btn-dark" href="#top"><span class="dot"></span>Back to top</a></div>
+    <div class="live"><div class="live-h"><span>Live activity across sites</span><span>sample</span></div><div class="ticker"><div class="ticker-in" id="ticker"></div></div></div>
+  </div>
+</section>
+<footer class="wrap foot"><span>order desk</span><span>Websites, databases and dashboards for small businesses and communities</span></footer>
+</main>
+
+<script>
+// the real Reel: a little slower than the Instagram cut, and paused while it is off screen
+document.querySelectorAll("#reel, #reel2, #adv").forEach(v => {
+  const slow = () => { v.defaultPlaybackRate = v.playbackRate = .9; };   // the Reels play a touch slower; the ad plays at normal speed
+  if (v.id !== "adv") { slow(); v.addEventListener("loadedmetadata", slow); v.addEventListener("play", slow); }
+  if (!("IntersectionObserver" in window)) return;
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold: .25 }).observe(v);
+});
+</script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const nav = $("#nav"); const onNav = () => nav.classList.toggle("stuck", scrollY > 10); addEventListener("scroll", onNav, { passive: true }); onNav();
+  if ("IntersectionObserver" in window && !calm) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+    $$(".reveal").forEach(el => io.observe(el));
+  } else $$(".reveal").forEach(el => el.classList.add("in"));
+  const fmt = n => n.toLocaleString("en-US");
+  const tween = (el, to, ms = 1400) => { if (!to) return; const t0 = performance.now(); const step = now => { const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(to * e)); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  if (!calm && "IntersectionObserver" in window) { const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io2.unobserve(e.target); tween(e.target, +e.target.dataset.count); } }), { threshold: .5 }); $$("[data-count]").forEach(el => io2.observe(el)); }
+
+  // hero: the Google Form slides back and fades while the real dashboard rises to center
+  const stage = $("#stage"), gform = $("#gform"), gsheet = $("#gsheet"), panel = $("#panel"), chip1 = $("#chip1"), chip2 = $("#chip2");
+  function frame() {
+    const vh = innerHeight, r = stage.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (vh * .9 - r.top) / (r.height * .9)));
+    const wide = innerWidth > 760;
+    gform.style.setProperty("--fx", (wide ? -330 - p * 90 : 0) + "px");
+    gform.style.setProperty("--fy", (p * -60) + "px");
+    gform.style.setProperty("--fr", (-4 - p * 6) + "deg");
+    gform.style.setProperty("--fs", (1 - p * .12).toFixed(3));
+    gform.style.setProperty("--fo", (1 - p * .75).toFixed(3));
+    if (gsheet) { gsheet.style.setProperty("--sx", (wide ? 340 + p * 90 : 0) + "px"); gsheet.style.setProperty("--sy", (p * -50) + "px"); gsheet.style.setProperty("--sr", (4 + p * 6) + "deg"); gsheet.style.setProperty("--ss", (1 - p * .12).toFixed(3)); gsheet.style.setProperty("--so", (1 - p * .75).toFixed(3)); }
+    panel.style.setProperty("--px", (wide ? 120 * (1 - p) : 0) + "px");
+    panel.style.setProperty("--py", (70 - p * 90) + "px");
+    panel.style.setProperty("--ps", (.94 + p * .06).toFixed(3));
+    chip1.style.transform = `translateY(${(p * -80).toFixed(1)}px)`; chip2.style.transform = `translateY(${(p * -40).toFixed(1)}px)`;
+  }
+  if (!calm) { let t = 0; addEventListener("scroll", () => { if (!t) t = requestAnimationFrame(() => { t = 0; frame(); }); }, { passive: true }); addEventListener("resize", frame); }
+  frame();
+
+  // use cases
+  const CASES = [
+    { id: "shops", tab: "Shops & pre-orders", h: "Take orders, not DMs.", li: ["Menu with live prices and limits", "Pickup or delivery time slots that close when full", "Venmo or Zelle payment request with every order", "Order, confirmation and ready-for-pickup emails"], eg: "Bakeries, food pop-ups, makers, florists, caterers.",
+      dash: `<div class="dash-h"><b>Orders · Saturday</b><span class="chip-s c-ok">Live</span></div><div class="dash-b"><div class="rows"><div><span>Customer</span><span>Order</span><span>Pickup</span><span>Status</span></div><div><span>Maya R.</span><span>2 dozen</span><span class="mono">9:00</span><span class="chip-s c-ok">Paid</span></div><div><span>Leo M.</span><span>1 tray</span><span class="mono">10:00</span><span class="chip-s c-warn" data-pay>Unpaid</span></div><div><span>Ana C.</span><span>3 dozen</span><span class="mono">11:00</span><span class="chip-s c-ok">Paid</span></div></div><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>9:00 slot</span><b>Full</b></div><div class="bar2"><i data-w="100" style="width:0"></i></div><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>10:00 slot</span><b data-slot>6 / 8</b></div><div class="bar2"><i data-w="75" data-slotbar style="width:0"></i></div></div>` },
+    { id: "community", tab: "Communities & ministries", h: "Know who's coming.", li: ["Sign-up and waitlist with a member cap", "Mass emails where each person taps I'm in or Can't make it", "Live headcount for every event", "Member list you can sort, tag and export"], eg: "Ministries, sports leagues, clubs, youth groups, volunteer teams.",
+      dash: `<div class="dash-h"><b>Friday run · Members</b><span class="chip-s c-mist">Cap 100</span></div><div class="dash-b"><div class="mail"><b>Are you coming Friday at 7?</b><span style="color:var(--muted)">Sent to 96 members · just now</span><div class="act"><span class="c-ink">I'm in</span><span class="c-mist">Can't make it</span></div></div><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>Going</span><b><span data-live="41">41</span></b></div><div class="bar2"><i data-w="43" style="width:0"></i></div><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>Waitlist</span><b>12</b></div><div class="bar2"><i data-w="12" style="width:0;background:var(--amber)"></i></div></div>` },
+    { id: "events", tab: "Events & classes", h: "Fill every seat, once.", li: ["Registration with spots that close when full", "Waitlist that moves up automatically", "Reminder email the day before", "Check-in list on your phone"], eg: "Workshops, classes, camps, tournaments, pop-up events.",
+      dash: `<div class="dash-h"><b>Saturday workshop</b><span class="chip-s c-warn" data-left>3 spots left</span></div><div class="dash-b"><div class="rows"><div><span>Name</span><span>Ticket</span><span>Paid</span><span>Check-in</span></div><div><span>Sam K.</span><span>Adult</span><span class="mono">$25</span><span class="chip-s c-ok">In</span></div><div><span>Tess L.</span><span>Student</span><span class="mono">$15</span><span class="chip-s c-mist" data-in>—</span></div><div><span>Omar F.</span><span>Adult</span><span class="mono">$25</span><span class="chip-s c-ok">In</span></div></div><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>Registered</span><b data-reg>27 / 30</b></div><div class="bar2"><i data-w="90" data-regbar style="width:0"></i></div></div>` },
+    { id: "services", tab: "Services & bookings", h: "Bookings without the back-and-forth.", li: ["Pick a service and an open time", "Deposit by Venmo or Zelle to hold the spot", "Confirmation and reminder emails", "Customer history in one place"], eg: "Tutors, cleaners, photographers, barbers, detailers.",
+      dash: `<div class="dash-h"><b>This week · Bookings</b><span class="chip-s c-ok" data-booked>12 booked</span></div><div class="dash-b"><div class="rows"><div><span>Client</span><span>Service</span><span>When</span><span>Deposit</span></div><div><span>Noah B.</span><span>Full detail</span><span class="mono">Tue 2:00</span><span class="chip-s c-ok">Paid</span></div><div><span>Hana S.</span><span>Tutoring</span><span class="mono">Wed 5:00</span><span class="chip-s c-warn" data-pay>Due</span></div><div><span>Dev P.</span><span>Portraits</span><span class="mono">Sat 11:00</span><span class="chip-s c-ok">Paid</span></div></div></div>` },
+  ];
+  let cur = "shops";
+  function drawCase() {
+    $("#tabs").innerHTML = CASES.map(c => `<button type="button" role="tab" data-case="${c.id}" aria-selected="${c.id === cur}">${c.tab}</button>`).join("");
+    const c = CASES.find(x => x.id === cur);
+    $("#case").innerHTML = `<div><h3>${c.h}</h3><ul>${c.li.map(l => `<li>${l}</li>`).join("")}</ul><p class="eg">${c.eg}</p></div><div class="dash">${c.dash}</div>`;
+    requestAnimationFrame(() => setTimeout(() => $$("#case [data-w]").forEach(i => i.style.width = i.dataset.w + "%"), 60));
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-case]"); if (b) { cur = b.dataset.case; drawCase(); } });
+  drawCase();
+  // live numbers: small events (a tap, an order and its payment, an RSVP, a check-in) move the mock numbers while they're on screen
+  const pop = el => { if (!el) return; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); };
+  const onScreen = sel => { const el = $(sel), st = { on: false }; if (el && "IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => st.on = e.isIntersecting), { threshold: .2 }).observe(el); return st; };
+  const toPaid = (el, txt) => { if (!el) return; el.className = "chip-s c-ok"; el.textContent = txt; pop(el); };
+
+  // "What you get" cards
+  if (!calm && $("#get [data-tick]")) {
+    const vis = onScreen("#get");
+    const set = (k, v) => $$(`#get [data-tick="${k}"]`).forEach(el => { el.textContent = v; pop(el); });
+    const bar = (k, w) => { const b = $(`#get [data-bar="${k}"]`); if (b) b.style.width = Math.min(98, w) + "%"; };
+    const st = { orders: 12, going: 41, views: 18, taps: 42 };
+    const people = [["Ana C.", "2 dozen", 44], ["Sam K.", "Ticket", 25], ["Noah B.", "Detail", 60], ["Hana S.", "Tray", 36], ["Leo M.", "RSVP", 22], ["Dev P.", "Class", 30]];
+    const row = $("#get [data-row]"), paid = $("#get [data-paid]");
+    let pi = 0, ei = 0;
+    const EV = {
+      tap() { st.views += 1; st.taps += 1; if (st.views > 99) { st.views = 18; st.taps = 42; } set("views", (st.views / 10).toFixed(1)); set("taps", st.taps); },
+      order() {
+        const [who, item, amt] = people[pi++ % people.length];
+        st.orders = st.orders >= 40 ? 12 : st.orders + 1; set("orders", st.orders); bar("orders", 72 + (st.orders - 12));
+        set("pay", amt); paid.className = "chip-s c-warn"; paid.textContent = "Unpaid";
+        row.cells[1].textContent = who; row.cells[2].textContent = item; row.cells[3].textContent = "—";
+        row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+        setTimeout(() => { toPaid(paid, "Paid ✓"); row.cells[3].textContent = "✓"; }, 1400);
+      },
+      rsvp() { st.going = st.going >= 64 ? 41 : st.going + 1; set("going", st.going); bar("going", 56 + (st.going - 41) * 1.6); },
+    };
+    const seq = ["tap", "order", "rsvp", "tap", "rsvp", "order"];
+    setInterval(() => { if (vis.on && !document.hidden) EV[seq[ei++ % seq.length]](); }, 2000);
+  }
+
+  // "Who it's for" dashboards: each tab acts out a few events, then starts over
+  if (!calm) {
+    const vis = onScreen("#who"), q = s => $("#case " + s);
+    let step = 0, last = cur;
+    setInterval(() => {
+      if (!vis.on || document.hidden) return;
+      if (last !== cur) { last = cur; step = 0; }
+      step++;
+      if (cur === "shops") {
+        if (step === 1) toPaid(q("[data-pay]"), "Paid");
+        else if (step === 2 || step === 3) { const n = 5 + step, el = q("[data-slot]"); el.textContent = n === 8 ? "Full" : n + " / 8"; pop(el); q("[data-slotbar]").style.width = n / 8 * 100 + "%"; }
+        else if (step >= 6) { step = 0; drawCase(); }
+      } else if (cur === "community") {
+        const el = q("[data-live]"); if (!el) return; const v = +el.textContent;
+        if (v < 58) { el.textContent = v + 1; pop(el); el.closest(".dash-b").querySelector("[data-w]").style.width = (v + 2) + "%"; } else { step = 0; drawCase(); }
+      } else if (cur === "events") {
+        if (step === 1) toPaid(q("[data-in]"), "In");
+        else if (step >= 2 && step <= 4) {
+          const n = 25 + step, el = q("[data-reg]"), left = q("[data-left]");
+          el.textContent = n + " / 30"; pop(el); q("[data-regbar]").style.width = n / 30 * 100 + "%";
+          left.textContent = n === 30 ? "Sold out" : (30 - n) + (30 - n === 1 ? " spot left" : " spots left"); if (n === 30) left.className = "chip-s c-ink"; pop(left);
+        } else if (step >= 7) { step = 0; drawCase(); }
+      } else if (cur === "services") {
+        if (step === 1) toPaid(q("[data-pay]"), "Paid");
+        else if (step === 2 || step === 3) { const el = q("[data-booked]"); el.textContent = (11 + step) + " booked"; pop(el); }
+        else if (step >= 6) { step = 0; drawCase(); }
+      }
+    }, 2000);
+  }
+
+  // network
+  const N = [{ x: 50, y: 46, t: "Your database", s: "A Google Sheet you own", core: 1 }, { x: 13, y: 26, t: "Website", s: "Orders, sign-ups, bookings" }, { x: 86, y: 18, t: "Emails", s: "Confirmations, reminders, updates" }, { x: 88, y: 70, t: "Payments", s: "Venmo and Zelle requests" }, { x: 16, y: 78, t: "Dashboard", s: "On your phone" }, { x: 54, y: 93, t: "Ads", s: "Bring people to the site" }];
+  const net = $("#net");
+  N.forEach(n => { const d = document.createElement("div"); d.className = "node" + (n.core ? " core" : ""); d.style.left = n.x + "%"; d.style.top = n.y + "%"; d.innerHTML = `<i></i>${n.t}<small>${n.s}</small>`; net.appendChild(d); });
+  N.slice(1).forEach((n, i) => {
+    const x1 = n.x * 10, y1 = n.y * 5.2, x2 = 500, y2 = N[0].y * 5.2;
+    $("#lines").insertAdjacentHTML("beforeend", `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+    if (!calm) $("#pulses").insertAdjacentHTML("beforeend", `<circle class="pulse" r="3"><animateMotion dur="${2.8 + i * .5}s" repeatCount="indefinite" path="M${x1},${y1} L${x2},${y2}"/></circle>`);
+  });
+
+  // live ticker
+  const ev = [["New order · $48", "Paid on Venmo · bakery"], ["41 going Friday", "I'm in · basketball league"], ["Spot opened", "Waitlist moved up · workshop"], ["Booking confirmed", "Tue 2:00 · detailing"], ["Reminder sent", "to 96 members"], ["9:00 slot full", "Hidden from the order page"]];
+  const html = ev.map(([a, b]) => `<div class="ev"><i></i><b>${a}</b><span>${b}</span></div>`).join("");
+  $("#ticker").innerHTML = html + html;
+})();
+</script>
+
+</body>
+</html>
